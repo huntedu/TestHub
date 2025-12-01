@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>testhub</title>
+    <script>
+      // 페이지 로드 시점에 즉시 토큰 확인 (React 로드 전)
+      // OAuth 콜백 페이지가 아닐 때만 체크 (리다이렉트 루프 방지)
+      (function() {
+        const pathname = window.location.pathname;
+        if (pathname.includes('/oauth/callback')) {
+          return;
+        }
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (token) {
+          const callbackUrl = '/oauth/callback?token=' + encodeURIComponent(token);
+          window.location.href = callbackUrl;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>

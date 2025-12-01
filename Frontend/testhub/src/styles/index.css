@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* -------------------------------
+   Pretendard 폰트
+--------------------------------*/
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-Regular.woff2") format("woff2"),
+       url("/fonts/Pretendard-Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2"),
+       url("/fonts/Pretendard-SemiBold.woff");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-Bold.woff2") format("woff2"),
+       url("/fonts/Pretendard-Bold.woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* -------------------------------
+   다크모드 Variant
+--------------------------------*/
+@custom-variant dark (&:is(.dark *));
+
+/* -------------------------------
+   Theme Color Tokens
+--------------------------------*/
+@theme inline {
+  --color-bg: #F8F6F5;
+  --color-primary: #F4511E;
+  --color-green: #6EC26B;
+  --color-gray-900: #1C1C1C;
+  --color-gray-700: #727272;
+  --color-gray-300: #E0E0E0;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+}
+
+/* -------------------------------
+    Root (Light/Dark)
+--------------------------------*/
+:root {
+  --background: var(--color-bg);
+  --foreground: var(--color-gray-900);
+}
+
+.dark {
+  --background: #1C1C1C;
+  --foreground: #F8F6F5;
+}
+
+/* -------------------------------
+    Base Typography
+--------------------------------*/
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  *, ::before, ::after {
+    font-family: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1, h2, h3, p {
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+}
+
+/* -------------------------------
+    Font Size Utilities
+   (색상 없이 사이즈/굵기만 정의)
+--------------------------------*/
+@layer components {
+  .text-display { font-size: 32px; font-weight: 700; line-height: 1.25; }
+  .text-title { font-size: 24px; font-weight: 600; line-height: 1.4; }
+  .text-body { font-size: 16px; font-weight: 400; line-height: 1.6; }
+  .text-caption { font-size: 12px; font-weight: 400; }
+
+  /* -------------------------------
+     Color Utilities
+  --------------------------------*/
+  .text-primary { color: var(--color-primary); }
+  .text-gray-900 { color: var(--color-gray-900); }
+  .text-gray-700 { color: var(--color-gray-700); }
+  .text-gray-300 { color: var(--color-gray-300); }
+  .text-white { color: var(--color-white); }
+  .text-black {color: var(--color-black);}
+  .text-success { color: var(--color-green); }
+
+  .bg-primary { background-color: var(--color-primary); }
+  .bg-gray-100 { background-color: var(--color-bg); }
+  .bg-white { background-color: var(--color-white); }
+  .bg-success { background-color: var(--color-green); }
+
+  .border-gray-300 { border-color: var(--color-gray-300); }
+  .border-primary { border-color: var(--color-primary); }
+  .border-success { border-color: var(--color-green); }
+}

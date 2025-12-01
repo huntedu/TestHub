@@ -1,0 +1,219 @@
+version: '3.8'
+
+name: testhub
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      TZ: ${TZ}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./BE/TestHub
+      dockerfile: Dockerfile
+    container_name: backend
+    env_file: .env
+    environment:
+      TZ: ${TZ}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      DATA_INITIALIZING_PROCESS: ${DATA_INITIALIZING_PROCESS}
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=${TZ}&characterEncoding=utf8
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_VERIFY_AUTH_EXPIRATION: ${EMAIL_VERIFY_AUTH_EXPIRATION}
+      EMAIL_VERIFY_AUTH_SUCCESS_EXPIRATION: ${EMAIL_VERIFY_AUTH_SUCCESS_EXPIRATION}
+      EMAIL_VERIFY_RECOVER_EXPIRATION: ${EMAIL_VERIFY_RECOVER_EXPIRATION}
+      EMAIL_VERIFY_RECOVER_SUCCESS_EXPIRATION: ${EMAIL_VERIFY_RECOVER_SUCCESS_EXPIRATION}
+      JWT_ACCESS_EXPIRATION: ${JWT_ACCESS_EXPIRATION}
+      JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      BASE_URI: ${WAS_BASE_URI}
+      REDIRECT_URL_GOOGLE_OAUTH: ${REDIRECT_URL_GOOGLE_OAUTH}
+      GMS_API_KEY: ${GMS_API_KEY}
+      SWAGGER_PUBLIC_BASE_URL: ${WAS_BASE_URI}
+      SECURITY_JIRA_MASTER_KEY_BASE64: ${SECURITY_JIRA_MASTER_KEY_BASE64}
+      MEDIA_FFPROBE_PATH: ${MEDIA_FFPROBE_PATH}
+      MEDIA_FFMPEG_PATH: ${MEDIA_FFMPEG_PATH}
+      GOOGLE_WEB_APP_OAUTH2_CLIENT_ID: ${GOOGLE_WEB_APP_OAUTH2_CLIENT_ID}
+      GOOGLE_WEB_APP_OAUTH2_CLIENT_SECRET: ${GOOGLE_WEB_APP_OAUTH2_CLIENT_SECRET}
+      GOOGLE_CHROME_EXTENSION_OAUTH2_CLIENT_ID: ${GOOGLE_CHROME_EXTENSION_OAUTH2_CLIENT_ID}
+      GOOGLE_CHROME_EXTENSION_OAUTH2_CLIENT_SECRET: ${GOOGLE_CHROME_EXTENSION_OAUTH2_CLIENT_SECRET}
+      GOOGLE_CHROME_EXTENSION_ID: ${GOOGLE_CHROME_EXTENSION_ID}
+      GOOGLE_CHROME_EXTENSION_OAUTH2_REDIRECT_URL: ${GOOGLE_CHROME_EXTENSION_OAUTH2_REDIRECT_URL}
+      JIRA_CLIENT_ID: ${JIRA_CLIENT_ID}
+      JIRA_CLIENT_SECRET: ${JIRA_CLIENT_SECRET}
+      USER_PASSWORD_MIN_LENGTH: ${USER_PASSWORD_MIN_LENGTH}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE}
+      MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE}
+    volumes:
+      - /home/ubuntu/uploads:/root/uploads  
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    expose:
+      - "8080"          
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # frontend:
+  #   build:
+  #     context: ./Frontend/testhub
+  #     dockerfile: Dockerfile
+  #   container_name: frontend
+  #   env_file: .env
+  #   environment:
+  #     TZ: ${TZ}
+  #   ports:
+  #     - "5173:5173"            
+  #   depends_on:
+  #     - backend
+  #   networks: [frontend]
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "wget -qO- http://localhost:5173/ > /dev/null || exit 1"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 10
+
+  nginx:
+    build:
+      context: ./Frontend/testhub 
+      dockerfile: Dockerfile  
+      args:
+        VITE_WAS_URL: ${VITE_WAS_URL}     
+    container_name: nginx
+    restart: always
+    
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    env_file: .env
+    environment:
+      TZ: ${TZ}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    command: ["sh","-lc","exec redis-server --save '' --appendonly no ${REDIS_PASSWORD:+--requirepass \"$REDIS_PASSWORD\"}"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    command:
+      [
+        "certbot","certonly","--webroot",
+        "--webroot-path=/var/www/certbot",
+        "--email", "${CERTBOT_EMAIL}",
+        "-d","k13b206.p.ssafy.io",
+        "--agree-tos","--non-interactive"
+      ]
+
+  dozzle:
+    image: amir20/dozzle:latest
+    container_name: dozzle
+    restart: always
+    environment:
+      TZ: ${TZ}
+      DOZZLE_USERNAME: admin         
+      DOZZLE_PASSWORD: ${DOZZLE_PASSWORD}
+      DOZZLE_NO_ANALYTICS: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "9999:8080"               
+    networks: [backend] 
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: always
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    ports:
+      - "9091:9090"
+    networks: [backend]
+    depends_on:
+      - backend
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: always
+    environment:
+      TZ: ${TZ}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000" 
+    networks: [backend]
+    depends_on:
+    - prometheus
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    restart: always
+    ports:
+      - "8081:8080"  
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [backend]
+
+networks:
+  backend: {}
+
+volumes:
+  mysql_data:    
+  prometheus_data:
+  grafana_data:

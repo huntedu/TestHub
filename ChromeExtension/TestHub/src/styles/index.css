@@ -1,0 +1,114 @@
+/* ---break---*/
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* -------------------------------
+   Pretendard 폰트
+--------------------------------*/
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-Regular.woff2") format("woff2"),
+       url("/fonts/Pretendard-Regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2"),
+       url("/fonts/Pretendard-SemiBold.woff");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-Bold.woff2") format("woff2"),
+       url("/fonts/Pretendard-Bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* -------------------------------
+   Theme Color Tokens
+--------------------------------*/
+@theme inline {
+  --color-bg: #F8F6F5;
+  --color-primary: #F4511E;
+  --color-gray-900: #1C1C1C;
+  --color-gray-700: #727272;
+  --color-gray-300: #E0E0E0;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+  --color-border: #E0E0E0;
+  --color-ring: #A3A3A3;
+  --radius: 0.625rem;
+}
+
+/* -------------------------------
+   Root (Light/Dark)
+--------------------------------*/
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+}
+
+/* -------------------------------
+   Base Styles
+--------------------------------*/
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  h1, h2, h3, p {
+    font-weight: inherit;
+    color: inherit;
+  }
+
+  * {
+    border-color: var(--color-border);
+    outline-color: color-mix(in oklch, var(--color-ring) 50%, transparent);
+    font-family: inherit;
+  }
+
+  ::placeholder {
+    font-family: "Pretendard", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    color: var(--color-gray-700);
+    opacity: 1;
+  }
+}
+
+/* -------------------------------
+   Font Size Utilities
+--------------------------------*/
+@layer components {
+  .text-display { font-size: 32px; font-weight: 700; line-height: 1.25; }
+  .text-title { font-size: 24px; font-weight: 600; line-height: 1.4; }
+  .text-body { font-size: 16px; font-weight: 400; line-height: 1.6; }
+  .text-caption { font-size: 12px; font-weight: 400; }
+}
+
+@keyframes pulse-record {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(244, 81, 30, 0.5); /* TestHub 메인 컬러로 */
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 8px rgba(244, 81, 30, 0); 
+  }
+}
+
+.animate-pulse-record {
+  animation: pulse-record 1.6s infinite;
+}
